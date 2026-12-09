@@ -243,16 +243,8 @@ export const LeadsPortalPage: React.FC<LeadsPortalPageProps> = ({ onBackToWebsit
         top: 0,
         zIndex: 100
       }}>
-        <div style={{
-          maxWidth: 1440,
-          margin: '0 auto',
-          padding: '0 24px',
-          height: 70,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+        <div className="dash-header__inner">
+          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
             <EaseeLiveLogo size="md" showSubtitle={true} />
             <span style={{
               background: 'var(--brand-soft)',
@@ -267,7 +259,7 @@ export const LeadsPortalPage: React.FC<LeadsPortalPageProps> = ({ onBackToWebsit
             </span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
             <button
               onClick={onBackToWebsite}
               style={{
@@ -310,7 +302,7 @@ export const LeadsPortalPage: React.FC<LeadsPortalPageProps> = ({ onBackToWebsit
         </div>
       </header>
 
-      <main style={{ flex: 1, maxWidth: 1440, width: '100%', margin: '0 auto', padding: '24px' }}>
+      <main className="dash-main">
         <LeadsTab
           tenantName={tenantName}
           tenantApiKey={activeKey}

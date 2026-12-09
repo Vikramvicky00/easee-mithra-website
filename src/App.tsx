@@ -28,7 +28,13 @@ import {
   FileAudio,
   LayoutDashboard,
   Users,
-  X
+  X,
+  Menu,
+  Headphones,
+  Mic,
+  ShieldCheck,
+  Mail,
+  MapPin
 } from 'lucide-react';
 import { EaseeLiveLogo } from './components/EaseeLiveLogo';
 import { Header } from './components/Header';
@@ -59,6 +65,14 @@ export function App() {
   const [dashboardTab, setDashboardTab] = useState<'overview' | 'leads' | 'studio' | 'bench' | 'flow' | 'telephony' | 'logs' | 'whatsapp' | 'settings'>('overview');
   const [showBookDemoModal, setShowBookDemoModal] = useState(false);
   const [showVoiceCallModal, setShowVoiceCallModal] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [contactName, setContactName] = useState('');
+  const [contactPhone, setContactPhone] = useState('');
+  const [contactEmail, setContactEmail] = useState('');
+  const [contactMessage, setContactMessage] = useState('');
+  const [contactSubmitting, setContactSubmitting] = useState(false);
+  const [contactSent, setContactSent] = useState(false);
+  const [contactError, setContactError] = useState('');
   const [agents, setAgents] = useState<VoiceAgent[]>(INITIAL_AGENTS);
   const [activeAgent, setActiveAgent] = useState<VoiceAgent>(INITIAL_AGENTS[0]);
   const [callLogs, setCallLogs] = useState<CallLog[]>(INITIAL_CALL_LOGS);
@@ -315,7 +329,7 @@ Payload:
   "customer_name": "Ramesh Gupta",
   "business_type": "healthcare | realestate | retail | education | automotive",
   "action": "book_appointment | reserve_site_visit | order_inquiry | demo_class",
-  "booking_date": "2026-11-12",
+  "booking_date": "2026-12-12",
   "slot_time": "11:30:00",
   "language": "hi-IN | ta-IN | te-IN | kn-IN | mr-IN | bn-IN | en-IN",
   "auto_whatsapp_dispatch": true
@@ -323,6 +337,46 @@ Payload:
     navigator.clipboard.writeText(code);
     setCopiedCode(true);
     setTimeout(() => setCopiedCode(false), 2000);
+  };
+
+  const handleContactSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!contactName.trim() || !contactPhone.trim()) {
+      setContactError('Please enter your name and phone number.');
+      return;
+    }
+    setContactSubmitting(true);
+    setContactError('');
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: contactName.trim(),
+          phone: contactPhone.trim(),
+          email: contactEmail.trim(),
+          requirement: contactMessage.trim() || 'Contact Us Inquiry — AI Voice Agent',
+          notes: contactMessage.trim(),
+          source: 'website_contact'
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Unable to send your message right now.');
+      }
+      if (data.lead) {
+        setLeads(prev => [data.lead, ...prev]);
+      }
+      setContactSent(true);
+      setContactName('');
+      setContactPhone('');
+      setContactEmail('');
+      setContactMessage('');
+    } catch (err: any) {
+      setContactError(err.message || 'Unable to reach server. Please call +91 96767 98811.');
+    } finally {
+      setContactSubmitting(false);
+    }
   };
 
   if (view === 'leads_portal') {
@@ -434,7 +488,7 @@ Payload:
         </div>
 
         {/* Tab Body */}
-        <main style={{ flex: 1, maxWidth: 1440, width: '100%', margin: '0 auto', padding: '24px' }}>
+        <main className="dash-main">
           {dashboardTab === 'overview' && (
             <OverviewTab
               agents={agents}
@@ -498,17 +552,18 @@ Payload:
       {/* ================= HEADER ================= */}
       <header className="header">
         <div className="container header__inner">
-          <a href="#" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', flexShrink: 0 }} aria-label="EaSee Mitra">
+          <a href="#" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', flexShrink: 0 }} aria-label="EaSee Mitra Home">
             <EaseeLiveLogo size="md" showSubtitle={true} />
           </a>
 
           <div className="header__menu">
             <nav className="nav" aria-label="Main">
               <a href="#features">Features</a>
-              <a href="#industries">Industries</a>
               <a href="#languages">Languages</a>
-              <a href="#integrations">Integrations</a>
+              <a href="#industries">Industries</a>
+              <a href="#integrations">CRM Sync</a>
               <a href="#faq">FAQ</a>
+              <a href="#contact">Contact</a>
             </nav>
 
             <div className="header__cta">
@@ -520,7 +575,46 @@ Payload:
               </button>
             </div>
           </div>
+
+          <div className="header__mobile-actions">
+            <button
+              className="btn btn--primary header__mobile-demo"
+              style={{ padding: '9px 14px', fontSize: 13 }}
+              onClick={() => setShowBookDemoModal(true)}
+            >
+              Book Demo
+            </button>
+            <button
+              type="button"
+              className="header__toggle"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+              onClick={() => setMobileMenuOpen(o => !o)}
+            >
+              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
         </div>
+
+        <nav className={`header__drawer${mobileMenuOpen ? ' is-open' : ''}`} aria-label="Mobile Navigation">
+          <a href="#features" onClick={() => setMobileMenuOpen(false)}>AI Voice Agent Features</a>
+          <a href="#languages" onClick={() => setMobileMenuOpen(false)}>Indian Languages</a>
+          <a href="#industries" onClick={() => setMobileMenuOpen(false)}>Industries &amp; Use Cases</a>
+          <a href="#integrations" onClick={() => setMobileMenuOpen(false)}>CRM &amp; API Integrations</a>
+          <a href="#faq" onClick={() => setMobileMenuOpen(false)}>FAQ</a>
+          <a href="#contact" onClick={() => setMobileMenuOpen(false)}>Contact Us</a>
+          <div className="header__drawer-cta">
+            <button
+              className="btn btn--primary"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setShowBookDemoModal(true);
+              }}
+            >
+              Book a Demo
+            </button>
+          </div>
+        </nav>
       </header>
 
       <main style={{ flex: 1 }}>
@@ -535,29 +629,27 @@ Payload:
           <div className="container">
             <div className="hero-grid">
               {/* Left Column: Value Prop for ANY Business */}
-              <div className="hero-left">
+              <div className="hero-left min-w-0">
                 <div className="eyebrow">
-                  <span>Custom AI Voice Agents For Any Business</span>
-                  <span style={{ color: 'var(--brand-line)' }}>•</span>
-                  <span>All Indian Languages</span>
+                  <span>EaSee Mitra • AI Voice Agent &amp; 24/7 AI Receptionist</span>
                 </div>
 
                 <h1>
-                  24/7 AI Voice Agent that manages your front desk &amp; bookings
-                  <span className="grad"> — integrates into ANY dashboard</span>
+                  Best AI Voice Agent &amp; AI Calling Agent for your business
+                  <span className="grad"> — with instant CRM sync</span>
                 </h1>
 
                 <p>
-                  Never miss another customer call. We build intelligent, conversational AI voice agents customized for any business—speaking all Indian languages fluently. Answers inquiries 24/7, schedules calendar appointments, captures leads, and syncs directly into ANY CRM, ERP, EMR, or in-house dashboard.
+                  Never miss another customer call. <strong>EaSee Mitra</strong> deploys a human-like calling voice that works 24/7 as your AI receptionist and inbound/outbound calling agent—speaking 12+ Indian languages fluently, booking appointments, qualifying leads, and syncing directly into ANY CRM, ERP, EMR, or WhatsApp workflow.
                 </p>
 
-                <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 22 }}>
+                <div className="hero-actions">
                   <button
                     className="btn btn--primary btn--lg"
-                    onClick={() => { setView('dashboard'); setDashboardTab('studio'); }}
+                    onClick={() => setShowBookDemoModal(true)}
                   >
                     <PhoneCall size={18} />
-                    <span>Build My Custom Voice Agent</span>
+                    <span>Build My AI Voice Agent</span>
                   </button>
                   <button
                     className="btn btn--ghost btn--lg"
@@ -567,77 +659,36 @@ Payload:
                     }}
                   >
                     <Zap size={18} color="var(--brand-cyan)" />
-                    <span>{isCalling ? 'Open Live Call' : 'Try Interactive Call'}</span>
+                    <span>{isCalling ? 'Open Live Call' : 'Hear Live Calling Voice'}</span>
                   </button>
                 </div>
 
-                {/* 4 Compact Single-Line Feature Badges */}
-                <div style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(2, 1fr)',
-                  gap: '8px 12px',
-                  marginTop: 4
-                }}>
-                  <div style={{
-                    background: '#ffffff',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: 8,
-                    padding: '8px 12px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 7,
-                    boxShadow: '0 1px 2px rgba(16, 24, 40, 0.04)'
-                  }}>
-                    <CheckCircle2 size={15} color="var(--brand-cyan)" style={{ flexShrink: 0 }} />
-                    <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink)', whiteSpace: 'nowrap' }}>Customized for ANY business</span>
+                {/* 4 Responsive Feature Badges */}
+                <div className="hero-badges">
+                  <div className="hero-badge">
+                    <CheckCircle2 size={16} color="var(--brand-cyan)" style={{ flexShrink: 0 }} />
+                    <span>24/7 AI Receptionist &amp; Calling Agent</span>
                   </div>
 
-                  <div style={{
-                    background: '#ffffff',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: 8,
-                    padding: '8px 12px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 7,
-                    boxShadow: '0 1px 2px rgba(16, 24, 40, 0.04)'
-                  }}>
-                    <CheckCircle2 size={15} color="var(--brand-cyan)" style={{ flexShrink: 0 }} />
-                    <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink)', whiteSpace: 'nowrap' }}>Supports ALL Indian languages</span>
+                  <div className="hero-badge">
+                    <CheckCircle2 size={16} color="var(--brand-cyan)" style={{ flexShrink: 0 }} />
+                    <span>12+ Indian Languages &amp; Hinglish</span>
                   </div>
 
-                  <div style={{
-                    background: '#ffffff',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: 8,
-                    padding: '8px 12px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 7,
-                    boxShadow: '0 1px 2px rgba(16, 24, 40, 0.04)'
-                  }}>
-                    <CheckCircle2 size={15} color="var(--brand-cyan)" style={{ flexShrink: 0 }} />
-                    <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink)', whiteSpace: 'nowrap' }}>Integrates into ANY CRM / ERP / EMR</span>
+                  <div className="hero-badge">
+                    <CheckCircle2 size={16} color="var(--brand-cyan)" style={{ flexShrink: 0 }} />
+                    <span>Syncs with ANY CRM / ERP / EMR</span>
                   </div>
 
-                  <div style={{
-                    background: '#ffffff',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: 8,
-                    padding: '8px 12px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 7,
-                    boxShadow: '0 1px 2px rgba(16, 24, 40, 0.04)'
-                  }}>
-                    <CheckCircle2 size={15} color="var(--brand-cyan)" style={{ flexShrink: 0 }} />
-                    <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink)', whiteSpace: 'nowrap' }}>Sub-700ms real-time response</span>
+                  <div className="hero-badge">
+                    <CheckCircle2 size={16} color="var(--brand-cyan)" style={{ flexShrink: 0 }} />
+                    <span>Sub-700ms Human Calling Voice</span>
                   </div>
                 </div>
               </div>
 
               {/* Right Column: EaSee Mitra Feature Showcase Image */}
-              <div style={{
+              <div className="min-w-0" style={{
                 background: '#ffffff',
                 borderRadius: 22,
                 border: '1px solid var(--brand-line)',
@@ -648,7 +699,7 @@ Payload:
               }}>
                 <img
                   src="/easee-mitra-hero.jpg"
-                  alt="EaSee Mitra 24/7 AI Voice Agent & Healthcare CRM platform features: All Indian Languages, Instant Bookings and Lead Capture, Universal CRM / EMR / ERP Sync, Sub-700ms Latency, and Automated WhatsApp Confirmation"
+                  alt="EaSee Mitra 24/7 AI Voice Agent, AI Calling Agent & Healthcare CRM platform: All Indian Languages, Instant Bookings and Lead Capture, CRM / EMR / ERP Sync, Sub-700ms Latency, and WhatsApp Confirmation"
                   style={{
                     width: '100%',
                     height: 'auto',
@@ -661,7 +712,7 @@ Payload:
           </div>
         </section>
 
-        {/* ================= INDUSTRY TICKER (Pill Scrolling Style from easeeconnects.com & Image 3) ================= */}
+        {/* ================= INDUSTRY TICKER ================= */}
         <div className="ticker" aria-label="Industries we serve">
           <div className="ticker__track">
             <span>🏥 Clinics &amp; hospitals</span>
@@ -693,22 +744,136 @@ Payload:
           </div>
         </div>
 
+        {/* ================= KEY PERFORMANCE NUMBERS ================= */}
+        <section className="numbers-strip" aria-label="EaSee Mitra Performance Metrics">
+          <div className="container">
+            <div className="numbers-grid">
+              <div>
+                <b>~645ms</b>
+                <span>Human-like calling voice latency with smart barge-in</span>
+              </div>
+              <div>
+                <b>12+</b>
+                <span>Indian languages &amp; natural Hinglish / Tanglish code-mixing</span>
+              </div>
+              <div>
+                <b>24/7</b>
+                <span>AI receptionist coverage with zero missed calls or hold queues</span>
+              </div>
+              <div>
+                <b>&lt; 24 hrs</b>
+                <span>Fast custom deployment synced to your CRM, ERP &amp; WhatsApp</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ================= CORE VOICE AI & CRM FEATURES BENTO ================= */}
+        <section className="section" id="features">
+          <div className="container">
+            <div className="section__head">
+              <span className="eyebrow">All-In-One Conversational Voice AI</span>
+              <h2>Why EaSee Mitra is built to be the best AI Voice Agent &amp; Calling Platform</h2>
+              <p>
+                Whether you need a 24/7 AI receptionist for inbound calls, an automated AI calling agent for outbound sales, or deep CRM voice integration, EaSee Mitra handles every conversation end-to-end.
+              </p>
+            </div>
+
+            <div className="bento-grid">
+              <article className="bento-tile col-7">
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: 'var(--brand-blue)', fontWeight: 700, fontSize: 13, marginBottom: 12 }}>
+                  <Headphones size={18} />
+                  <span>24/7 AI RECEPTIONIST &amp; FRONT DESK</span>
+                </div>
+                <h3 style={{ fontSize: 22, fontWeight: 800, marginBottom: 10 }}>
+                  Answers every inbound call on the first ring—day or night
+                </h3>
+                <p style={{ fontSize: 15, color: 'var(--text)', lineHeight: 1.65, marginBottom: 16 }}>
+                  Replace busy signals and long IVR menus with an intelligent AI receptionist that greets callers by name, answers pricing, location, and service questions, checks real-time calendar availability, books appointments, and warm-transfers urgent calls to your staff.
+                </p>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 'auto' }}>
+                  {['Zero Missed Calls', 'Live Slot Booking', 'Emergency Triage', 'Warm Human Transfer'].map(tag => (
+                    <span key={tag} style={{ fontSize: 12, fontWeight: 600, background: 'var(--brand-soft)', color: 'var(--brand)', padding: '5px 11px', borderRadius: 999 }}>
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </article>
+
+              <article className="bento-tile col-5">
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: 'var(--brand-cyan)', fontWeight: 700, fontSize: 13, marginBottom: 12 }}>
+                  <Mic size={18} />
+                  <span>BEST CALLING VOICE ENGINE</span>
+                </div>
+                <h3 style={{ fontSize: 22, fontWeight: 800, marginBottom: 10 }}>
+                  Natural human-like calling voice with sub-700ms latency
+                </h3>
+                <p style={{ fontSize: 15, color: 'var(--text)', lineHeight: 1.65, marginBottom: 16 }}>
+                  Powered by streaming speech recognition and studio-grade Indian neural voices (*Priya*, *Rohan*, *Kavya*, *Arjun*, *Vikram*), EaSee Mitra handles interruptions naturally so callers feel like they are speaking with your best team member.
+                </p>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 'auto' }}>
+                  {['8kHz Telephony Audio', 'Interruption Handling', 'Indian Accents'].map(tag => (
+                    <span key={tag} style={{ fontSize: 12, fontWeight: 600, background: 'var(--bg-soft)', border: '1px solid var(--line)', color: 'var(--ink)', padding: '5px 11px', borderRadius: 999 }}>
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </article>
+
+              <article className="bento-tile col-4">
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: 'var(--brand)', fontWeight: 700, fontSize: 13, marginBottom: 10 }}>
+                  <PhoneCall size={18} />
+                  <span>AI CALLING AGENT</span>
+                </div>
+                <h3 style={{ fontSize: 19, fontWeight: 800, marginBottom: 8 }}>
+                  Inbound &amp; Outbound AI Calling at Scale
+                </h3>
+                <p style={{ fontSize: 14.5, color: 'var(--text)', lineHeight: 1.6 }}>
+                  Run automated outbound AI calling for new web leads within 10 seconds, confirm appointments, follow up on renewals, and collect customer feedback without growing headcount.
+                </p>
+              </article>
+
+              <article className="bento-tile col-4">
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: 'var(--brand-blue)', fontWeight: 700, fontSize: 13, marginBottom: 10 }}>
+                  <Database size={18} />
+                  <span>CRM VOICE INTEGRATION</span>
+                </div>
+                <h3 style={{ fontSize: 19, fontWeight: 800, marginBottom: 8 }}>
+                  Two-Way Sync with Any CRM, ERP or EMR
+                </h3>
+                <p style={{ fontSize: 14.5, color: 'var(--text)', lineHeight: 1.6 }}>
+                  Automatically create leads, update deal stages, check inventory or doctor slots, and log call summaries directly in Salesforce, Zoho CRM, HubSpot, LeadSquared, Shopify, SAP, or custom software.
+                </p>
+              </article>
+
+              <article className="bento-tile col-4">
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: 'var(--success)', fontWeight: 700, fontSize: 13, marginBottom: 10 }}>
+                  <MessageSquare size={18} />
+                  <span>WHATSAPP &amp; CALL INTELLIGENCE</span>
+                </div>
+                <h3 style={{ fontSize: 19, fontWeight: 800, marginBottom: 8 }}>
+                  Instant WhatsApp Passes &amp; Transcripts
+                </h3>
+                <p style={{ fontSize: 14.5, color: 'var(--text)', lineHeight: 1.6 }}>
+                  The moment a call ends, EaSee Mitra triggers automated WhatsApp confirmations, Google Maps pins, payment links, diarized recordings, and sentiment analytics via Easee Connects.
+                </p>
+              </article>
+            </div>
+          </div>
+        </section>
+
         {/* ================= ALL INDIAN LANGUAGES SECTION ================= */}
         <section className="section section--soft" id="languages" style={{ paddingBottom: 48 }}>
           <div className="container">
             <div className="section__head">
               <span className="eyebrow">Natural Multilingual Conversations</span>
-              <h2>Speaks and understands ALL Indian languages fluently</h2>
+              <h2>AI Calling Voice that speaks ALL Indian languages fluently</h2>
               <p>
-                From colloquial Hinglish and Tanglish to pure regional dialects, EaSee Mitra understands local accents, Indian names, addresses, and code-mixing across all major Indian languages.
+                From colloquial Hinglish and Tanglish to pure regional dialects, <strong>EaSee Mitra</strong> understands local accents, Indian names, addresses, and natural code-mixing across every major Indian language.
               </p>
             </div>
 
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-              gap: 16
-            }}>
+            <div className="languages-grid">
               {[
                 { name: 'Hindi (हिन्दी)', native: 'नमस्ते! मैं आपकी क्या सहायता कर सकता हूँ?', accent: 'North & Central India' },
                 { name: 'English (Indian Accent)', native: 'Hello! How may I assist your business inquiry today?', accent: 'Pan-India Corporate' },
@@ -812,19 +977,15 @@ Payload:
         </div>
 
         {/* ================= INDUSTRIES WE SERVE ================= */}
-        <section className="section" id="industries" style={{ paddingTop: 48 }}>
+        <section className="section" id="industries">
           <div className="container">
             <div className="section__head">
               <span className="eyebrow">Built For Every Business</span>
-              <h2>Customized AI voice agents for every industry</h2>
-              <p>We tailor the vocabulary, persona, rules, and software integrations to match your exact business workflow.</p>
+              <h2>Custom AI Voice Agents &amp; AI Receptionists for every industry</h2>
+              <p>We tailor the calling voice, domain vocabulary, qualification rules, and CRM integrations to match your exact business workflow.</p>
             </div>
 
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-              gap: 24
-            }}>
+            <div className="industries-grid">
               {[
                 {
                   icon: Building2,
@@ -914,58 +1075,48 @@ Payload:
         <section className="section section--soft" id="integrations">
           <div className="container">
             <div className="section__head">
-              <span className="eyebrow">Universal Software Bridge</span>
-              <h2>Integrate into ANY CRM, ERP, EMR or custom database</h2>
-              <p>EaSee Mitra works with your existing tech stack via dead-simple REST webhooks. No vendor lock-in.</p>
+              <span className="eyebrow">Universal CRM &amp; Software Bridge</span>
+              <h2>Integrate your AI Voice Agent into ANY CRM, ERP, EMR or database</h2>
+              <p>EaSee Mitra connects directly with your existing CRM and business dashboard via real-time REST webhooks. Zero vendor lock-in.</p>
             </div>
 
-            <div style={{
-              background: '#ffffff',
-              border: '1px solid var(--brand-line)',
-              borderRadius: 20,
-              padding: 36,
-              boxShadow: 'var(--shadow)',
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: 36,
-              alignItems: 'center'
-            }}>
-              <div>
+            <div className="integration-card">
+              <div className="min-w-0">
                 <h3 style={{ fontSize: 24, fontWeight: 800, color: 'var(--ink)', marginBottom: 12 }}>
                   Universal REST Endpoint Architecture
                 </h3>
                 <p style={{ fontSize: 15, color: 'var(--text)', lineHeight: 1.6, marginBottom: 20 }}>
-                  Whether your business runs on Salesforce, HubSpot, Zoho, LeadSquared, SAP, Shopify, KareXpert, Easee EMR, or a proprietary in-house database—our voice agent reads and writes data through standard JSON endpoints.
+                  Whether your team uses Salesforce, HubSpot, Zoho CRM, LeadSquared, SAP, Shopify, KareXpert, Easee EMR, or a proprietary in-house dashboard—EaSee Mitra reads and writes live customer data through standard JSON endpoints.
                 </p>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, fontWeight: 600, color: 'var(--ink)' }}>
-                    <CheckCircle2 size={18} color="var(--success)" />
+                    <CheckCircle2 size={18} color="var(--success)" style={{ flexShrink: 0 }} />
                     <span>Live slot &amp; inventory availability checks in under 200ms</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, fontWeight: 600, color: 'var(--ink)' }}>
-                    <CheckCircle2 size={18} color="var(--success)" />
-                    <span>Instant writeback for appointments, leads, tickets, and bookings</span>
+                    <CheckCircle2 size={18} color="var(--success)" style={{ flexShrink: 0 }} />
+                    <span>Instant CRM writeback for appointments, qualified leads, tickets &amp; bookings</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, fontWeight: 600, color: 'var(--ink)' }}>
-                    <CheckCircle2 size={18} color="var(--success)" />
+                    <CheckCircle2 size={18} color="var(--success)" style={{ flexShrink: 0 }} />
                     <span>Automated post-call WhatsApp pass delivery via Easee Connects</span>
                   </div>
                 </div>
               </div>
 
               {/* Code Box */}
-              <div style={{
+              <div className="min-w-0" style={{
                 background: '#0f172a',
                 borderRadius: 14,
-                padding: 22,
+                padding: 20,
                 color: '#e2e8f0',
                 fontFamily: 'monospace',
                 fontSize: 12,
                 lineHeight: 1.5,
                 boxShadow: 'var(--shadow)'
               }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #334155', paddingBottom: 10, marginBottom: 12 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', borderBottom: '1px solid #334155', paddingBottom: 10, marginBottom: 12 }}>
                   <span style={{ color: '#38bdf8', fontWeight: 700 }}>Universal REST API Specification</span>
                   <button
                     onClick={handleCopyCode}
@@ -987,7 +1138,7 @@ Payload:
                   </button>
                 </div>
 
-                <pre style={{ margin: 0, overflowX: 'auto' }}>
+                <pre style={{ margin: 0, overflowX: 'auto', maxWidth: '100%' }}>
 {`POST /v1/integrations/booking
 Host: api.easeemitra.com
 Authorization: Bearer ec_live_sec_8932018471920
@@ -997,7 +1148,7 @@ Authorization: Bearer ec_live_sec_8932018471920
   "customer_name": "Ramesh Gupta",
   "business_type": "healthcare | realestate | retail | education | auto",
   "action": "book_appointment | site_visit | order_tracking",
-  "booking_date": "2026-11-12",
+  "booking_date": "2026-12-12",
   "slot_time": "11:30:00",
   "language": "hi-IN | ta-IN | te-IN | kn-IN | mr-IN | en-IN",
   "auto_whatsapp_dispatch": true
@@ -1008,16 +1159,75 @@ Authorization: Bearer ec_live_sec_8932018471920
           </div>
         </section>
 
-        {/* ================= FAQ SECTION (Easee Connects 2-Column Sticky Layout) ================= */}
+        {/* ================= WHY EASEE MITRA COMPARISON SECTION ================= */}
+        <section className="section" id="why-easee-mitra" style={{ paddingBottom: 32 }}>
+          <div className="container">
+            <div className="section__head">
+              <span className="eyebrow">Built For Top Call Resolution</span>
+              <h2>Replace legacy IVR menus &amp; missed calls with EaSee Mitra</h2>
+              <p>See how an intelligent AI receptionist and calling agent compares against traditional phone trees and manual call desks.</p>
+            </div>
+
+            <div className="comparison-grid">
+              <div style={{
+                background: '#ffffff',
+                border: '1px solid var(--line)',
+                borderRadius: 16,
+                padding: 26,
+                boxShadow: 'var(--shadow-sm)'
+              }}>
+                <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', marginBottom: 8 }}>Legacy Keypad IVR</div>
+                <h3 style={{ fontSize: 19, fontWeight: 700, marginBottom: 10 }}>"Press 1 for Sales, Press 2..."</h3>
+                <p style={{ fontSize: 14, color: 'var(--muted)', lineHeight: 1.6 }}>
+                  High caller drop-off, rigid menus, robotic recordings, zero CRM context, and frustrated customers waiting on hold.
+                </p>
+              </div>
+
+              <div style={{
+                background: '#ffffff',
+                border: '1px solid var(--line)',
+                borderRadius: 16,
+                padding: 26,
+                boxShadow: 'var(--shadow-sm)'
+              }}>
+                <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', marginBottom: 8 }}>Manual Front Desk Only</div>
+                <h3 style={{ fontSize: 19, fontWeight: 700, marginBottom: 10 }}>Limited Hours &amp; Missed Leads</h3>
+                <p style={{ fontSize: 14, color: 'var(--muted)', lineHeight: 1.6 }}>
+                  Missed after-hours calls, peak-hour busy lines, inconsistent CRM data entry, and high staffing overhead across languages.
+                </p>
+              </div>
+
+              <div style={{
+                background: 'linear-gradient(160deg, #1b2661 0%, #0a74a8 100%)',
+                border: '1px solid var(--brand)',
+                borderRadius: 16,
+                padding: 26,
+                color: '#ffffff',
+                boxShadow: 'var(--shadow)'
+              }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: '#67e8f9', textTransform: 'uppercase', marginBottom: 8 }}>
+                  <ShieldCheck size={14} />
+                  <span>EaSee Mitra AI Voice Agent</span>
+                </div>
+                <h3 style={{ fontSize: 19, fontWeight: 800, color: '#ffffff', marginBottom: 10 }}>24/7 Human-Like Calling Voice</h3>
+                <p style={{ fontSize: 14, color: '#e2e8f0', lineHeight: 1.6 }}>
+                  Unlimited concurrent inbound &amp; outbound calls, sub-700ms latency, 12+ Indian languages, instant CRM sync, and WhatsApp confirmations.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ================= FAQ SECTION (2-Column Sticky Layout) ================= */}
         <section className="section" id="faq">
           <div className="container faq-wrap">
             <div className="faq-wrap__head">
               <span className="eyebrow">Questions</span>
-              <h2>Frequently asked questions</h2>
+              <h2>Frequently asked questions about EaSee Mitra</h2>
               <p>
                 Can't find your answer?{' '}
                 <a
-                  href="https://wa.me/919876543210?text=Hi%2C%20I'd%20like%20a%20demo%20of%20EaSee%20Mitra."
+                  href="https://wa.me/919676798811?text=Hi%2C%20I'd%20like%20a%20demo%20of%20EaSee%20Mitra%20AI%20Voice%20Agent."
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -1029,46 +1239,350 @@ Authorization: Bearer ec_live_sec_8932018471920
 
             <div className="faq">
               <details open>
-                <summary>Is EaSee Mitra only for hospitals or can any business use it?</summary>
+                <summary>Why is EaSee Mitra considered one of the best AI voice agents and AI calling agents?</summary>
                 <p>
-                  EaSee Mitra is customized for ANY business! We build tailored conversational voice agents for healthcare, dental EMRs, real estate, retail &amp; e-commerce, schools &amp; coaching institutes, automotive dealerships, finance &amp; insurance, hospitality, and professional services. Every workflow, vocabulary, qualification logic, and booking rule is customized to match your company.
+                  EaSee Mitra (hosted on easee.live) combines a natural human-like calling voice, sub-700ms real-time turnaround latency (~645ms), fluent code-mixed Indian languages (Hindi, Hinglish, Tamil, Telugu, Kannada, Marathi, Bengali, Gujarati, and Indian English), and universal REST webhook integration into any CRM, ERP, or EMR.
                 </p>
               </details>
 
               <details>
-                <summary>Which Indian languages and regional accents does it support?</summary>
+                <summary>Can EaSee Mitra work as a 24/7 AI receptionist for any business?</summary>
                 <p>
-                  EaSee Mitra supports all major Indian languages including Hindi, Hinglish, Indian English, Tamil, Telugu, Kannada, Marathi, Bengali, Gujarati, Malayalam, Punjabi, and Odia. It accurately understands Indian names, addresses, local accents, and code-mixing natively.
+                  Yes. EaSee Mitra acts as a 24/7 AI receptionist for clinics, hospitals, dental practices, real estate builders, retail &amp; e-commerce brands, schools &amp; coaching institutes, automotive dealerships, and finance agencies—answering calls, qualifying leads, booking appointments, and transferring urgent calls to humans.
                 </p>
               </details>
 
               <details>
-                <summary>Can it connect with our existing CRM, ERP, EMR or dashboard?</summary>
+                <summary>Can the AI voice agent integrate with our existing CRM, ERP, EMR or dashboard?</summary>
                 <p>
-                  Yes. Our open REST API and webhooks integrate directly with any software—including Salesforce, Zoho, HubSpot, LeadSquared, SAP, Shopify, Practo, Easee EMR, or your custom in-house database—so appointments, leads, and inquiries sync automatically in real-time.
+                  Yes. EaSee Mitra connects via open REST APIs and webhooks to Salesforce, Zoho CRM, HubSpot, LeadSquared, SAP, Shopify, Practo, Easee EMR, or any custom in-house database so leads, appointments, and call notes sync automatically in real time.
+                </p>
+              </details>
+
+              <details>
+                <summary>Which Indian languages and regional accents does the calling voice support?</summary>
+                <p>
+                  EaSee Mitra supports Hindi, Hinglish, Indian English, Tamil, Tanglish, Telugu, Kannada, Marathi, Bengali, Gujarati, Malayalam, Punjabi, Odia, and Assamese—understanding Indian names, pin codes, addresses, and natural code-mixing.
+                </p>
+              </details>
+
+              <details>
+                <summary>Does EaSee Mitra handle both inbound AI reception and outbound AI calling?</summary>
+                <p>
+                  Yes. You can deploy EaSee Mitra for 24/7 inbound AI reception, customer support, and appointment scheduling, as well as outbound AI calling campaigns for lead qualification, appointment reminders, feedback, and payment or renewal follow-ups.
                 </p>
               </details>
 
               <details>
                 <summary>Can we use our existing business phone number?</summary>
                 <p>
-                  Yes. You can forward your existing business phone numbers (PRI line, SIP trunk, landline, or mobile) directly to EaSee Mitra, or we can provision dedicated 10-digit virtual mobile numbers or toll-free numbers with zero hardware required.
+                  Yes. Forward your existing PRI line, SIP trunk, landline, or mobile number directly to EaSee Mitra, or provision dedicated 10-digit virtual Indian numbers and toll-free numbers with zero hardware required.
                 </p>
               </details>
 
               <details>
-                <summary>How fast does the voice agent respond during a live conversation?</summary>
+                <summary>How fast does the AI calling voice respond during a live conversation?</summary>
                 <p>
-                  EaSee Mitra delivers natural sub-700ms roundtrip turnaround latency (~645ms). Callers experience smooth, real-time human conversational flow with zero awkward pauses or robotic delays.
+                  EaSee Mitra delivers sub-700ms roundtrip turnaround latency (~645ms) with smart interruption handling, so callers experience smooth, natural human conversational flow without awkward pauses.
                 </p>
               </details>
 
               <details>
                 <summary>What happens if a customer needs urgent human assistance?</summary>
                 <p>
-                  EaSee Mitra monitors conversation intent and sentiment in real time. If a caller requests a manager or reports an urgent emergency, the call can be transferred seamlessly to your staff with complete call notes and transcripts forwarded instantly via WhatsApp.
+                  EaSee Mitra monitors conversation intent and sentiment in real time. When a caller asks for a manager or reports an urgent issue, the call is warm-transferred to your staff with complete transcripts and WhatsApp alerts.
                 </p>
               </details>
+            </div>
+          </div>
+        </section>
+
+        {/* ================= CONTACT US SECTION ================= */}
+        <section className="section section--soft" id="contact">
+          <div className="container">
+            <div className="section__head">
+              <span className="eyebrow">Get In Touch</span>
+              <h2>Contact EaSee Mitra &amp; Easee Innovative Solutions</h2>
+              <p>
+                Speak with our voice AI &amp; CRM integration specialists for custom AI voice agents, telephony setup, or live demos.
+              </p>
+            </div>
+
+            <div className="contact-grid">
+              {/* Left Column: Direct Contact Details & Office Address */}
+              <div style={{
+                background: '#ffffff',
+                border: '1px solid var(--brand-line)',
+                borderRadius: 20,
+                padding: 30,
+                boxShadow: 'var(--shadow)',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                gap: 24
+              }}>
+                <div>
+                  <h3 style={{ fontSize: 22, fontWeight: 800, color: 'var(--ink)', marginBottom: 8 }}>
+                    Direct Support &amp; Office
+                  </h3>
+                  <p style={{ fontSize: 14.5, color: 'var(--muted)', lineHeight: 1.6, marginBottom: 22 }}>
+                    Reach us directly by email, phone, or WhatsApp, or visit our Visakhapatnam headquarters.
+                  </p>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+                    <a
+                      href="mailto:support@easeeconnects.com"
+                      style={{ display: 'flex', alignItems: 'flex-start', gap: 14, textDecoration: 'none', color: 'var(--ink)' }}
+                    >
+                      <div style={{
+                        width: 42,
+                        height: 42,
+                        borderRadius: 12,
+                        background: 'var(--brand-soft)',
+                        color: 'var(--brand)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0
+                      }}>
+                        <Mail size={20} />
+                      </div>
+                      <div>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase' }}>Email Support</div>
+                        <div style={{ fontSize: 15.5, fontWeight: 700, color: 'var(--brand)' }}>support@easeeconnects.com</div>
+                      </div>
+                    </a>
+
+                    <a
+                      href="tel:+919676798811"
+                      style={{ display: 'flex', alignItems: 'flex-start', gap: 14, textDecoration: 'none', color: 'var(--ink)' }}
+                    >
+                      <div style={{
+                        width: 42,
+                        height: 42,
+                        borderRadius: 12,
+                        background: 'var(--brand-soft)',
+                        color: 'var(--brand-cyan)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0
+                      }}>
+                        <Phone size={20} />
+                      </div>
+                      <div>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase' }}>Phone &amp; WhatsApp</div>
+                        <div style={{ fontSize: 15.5, fontWeight: 700, color: 'var(--ink)' }}>+91 96767 98811</div>
+                      </div>
+                    </a>
+
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
+                      <div style={{
+                        width: 42,
+                        height: 42,
+                        borderRadius: 12,
+                        background: 'var(--brand-soft)',
+                        color: 'var(--brand-blue)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0
+                      }}>
+                        <MapPin size={20} />
+                      </div>
+                      <div>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase' }}>Office Address</div>
+                        <address style={{ fontStyle: 'normal', fontSize: 14, color: 'var(--text)', lineHeight: 1.6 }}>
+                          Plot No 36, Main Road, opposite Kodanda Ramalayam Community Hall, Revenue Colony, Vishalakshi Nagar, Visakhapatnam, Andhra Pradesh 530043, India
+                        </address>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, paddingTop: 14, borderTop: '1px solid var(--line)' }}>
+                  <a
+                    className="btn btn--primary"
+                    href="https://wa.me/919676798811?text=Hi%2C%20I%20would%20like%20to%20know%20more%20about%20EaSee%20Mitra%20AI%20Voice%20Agents."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <MessageSquare size={16} />
+                    <span>WhatsApp +91 96767 98811</span>
+                  </a>
+                  <button
+                    type="button"
+                    className="btn btn--ghost"
+                    onClick={() => setShowBookDemoModal(true)}
+                  >
+                    <CalendarCheck size={16} />
+                    <span>Book a 15-Min Demo</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Right Column: Contact / Callback Request Form */}
+              <div style={{
+                background: '#ffffff',
+                border: '1px solid var(--brand-line)',
+                borderRadius: 20,
+                padding: 30,
+                boxShadow: 'var(--shadow)'
+              }}>
+                {contactSent ? (
+                  <div style={{ textAlign: 'center', padding: '28px 12px' }}>
+                    <div style={{
+                      width: 56,
+                      height: 56,
+                      borderRadius: 16,
+                      background: 'var(--success-bg)',
+                      border: '1px solid var(--success-border)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      margin: '0 auto 14px'
+                    }}>
+                      <CheckCircle2 size={28} color="var(--success)" />
+                    </div>
+                    <h3 style={{ fontSize: 21, fontWeight: 800, color: 'var(--ink)', marginBottom: 8 }}>
+                      Message Received!
+                    </h3>
+                    <p style={{ fontSize: 14.5, color: 'var(--text)', lineHeight: 1.6, marginBottom: 20 }}>
+                      Thank you for contacting EaSee Mitra. Our team will reach out shortly, or call us directly at <strong>+91 96767 98811</strong>.
+                    </p>
+                    <button
+                      type="button"
+                      className="btn btn--primary"
+                      onClick={() => setContactSent(false)}
+                    >
+                      Send Another Message
+                    </button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleContactSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                    <div>
+                      <h3 style={{ fontSize: 21, fontWeight: 800, color: 'var(--ink)', marginBottom: 4 }}>
+                        Request a Callback
+                      </h3>
+                      <p style={{ fontSize: 13.5, color: 'var(--muted)' }}>
+                        Tell us your business use case and preferred CRM/EMR.
+                      </p>
+                    </div>
+
+                    {contactError && (
+                      <div style={{
+                        background: '#fef2f2',
+                        border: '1px solid #fecaca',
+                        color: '#dc2626',
+                        padding: '9px 12px',
+                        borderRadius: 9,
+                        fontSize: 13
+                      }}>
+                        {contactError}
+                      </div>
+                    )}
+
+                    <div className="modal-grid-2">
+                      <div>
+                        <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, color: 'var(--ink)', marginBottom: 5 }}>
+                          Your Name *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={contactName}
+                          onChange={(e) => setContactName(e.target.value)}
+                          placeholder="Full name"
+                          style={{
+                            width: '100%',
+                            padding: '10px 12px',
+                            borderRadius: 10,
+                            border: '1px solid var(--brand-line)',
+                            fontSize: 14,
+                            color: 'var(--ink)',
+                            outline: 'none'
+                          }}
+                        />
+                      </div>
+
+                      <div>
+                        <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, color: 'var(--ink)', marginBottom: 5 }}>
+                          Phone Number *
+                        </label>
+                        <input
+                          type="tel"
+                          required
+                          value={contactPhone}
+                          onChange={(e) => setContactPhone(e.target.value)}
+                          placeholder="+91 96767 98811"
+                          style={{
+                            width: '100%',
+                            padding: '10px 12px',
+                            borderRadius: 10,
+                            border: '1px solid var(--brand-line)',
+                            fontSize: 14,
+                            color: 'var(--ink)',
+                            outline: 'none'
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, color: 'var(--ink)', marginBottom: 5 }}>
+                        Work Email
+                      </label>
+                      <input
+                        type="email"
+                        value={contactEmail}
+                        onChange={(e) => setContactEmail(e.target.value)}
+                        placeholder="you@company.com"
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          borderRadius: 10,
+                          border: '1px solid var(--brand-line)',
+                          fontSize: 14,
+                          color: 'var(--ink)',
+                          outline: 'none'
+                        }}
+                      />
+                    </div>
+
+                    <div>
+                      <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, color: 'var(--ink)', marginBottom: 5 }}>
+                        Requirement / Message
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={contactMessage}
+                        onChange={(e) => setContactMessage(e.target.value)}
+                        placeholder="Need a 24/7 AI voice receptionist, outbound calling agent, or CRM sync..."
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          borderRadius: 10,
+                          border: '1px solid var(--brand-line)',
+                          fontSize: 14,
+                          color: 'var(--ink)',
+                          outline: 'none',
+                          resize: 'vertical'
+                        }}
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={contactSubmitting}
+                      className="btn btn--cyan btn--lg"
+                      style={{ width: '100%' }}
+                    >
+                      <span>{contactSubmitting ? 'Sending...' : 'Send Message'}</span>
+                      <ArrowRight size={17} />
+                    </button>
+                  </form>
+                )}
+              </div>
             </div>
           </div>
         </section>
@@ -1077,15 +1591,15 @@ Authorization: Bearer ec_live_sec_8932018471920
         <section style={{
           background: 'linear-gradient(135deg, #1b2661 0%, #121a47 60%, #0a74a8 100%)',
           color: '#ffffff',
-          padding: '80px 0',
+          padding: '72px 0',
           textAlign: 'center'
         }}>
           <div className="container" style={{ maxWidth: 840 }}>
-            <h2 style={{ fontSize: 'clamp(32px, 3.8vw, 44px)', fontWeight: 800, color: '#ffffff', marginBottom: 16 }}>
-              Ready to build a customized AI Voice Agent for your business?
+            <h2 style={{ fontSize: 'clamp(28px, 3.8vw, 44px)', fontWeight: 800, color: '#ffffff', marginBottom: 16 }}>
+              Ready to deploy EaSee Mitra — your 24/7 AI Voice Agent &amp; Receptionist?
             </h2>
-            <p style={{ fontSize: 17.5, color: '#cbd5e1', marginBottom: 32, lineHeight: 1.6 }}>
-              Deploy in less than 24 hours. Connects to your phone numbers, speaks all Indian languages, and integrates into your CRM/ERP/EMR seamlessly.
+            <p style={{ fontSize: 17, color: '#cbd5e1', marginBottom: 30, lineHeight: 1.6 }}>
+              Go live in less than 24 hours at easee.live. Connects to your phone numbers, speaks all Indian languages, and integrates into your CRM/ERP/EMR seamlessly.
             </p>
             <div style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
               <button
@@ -1107,23 +1621,67 @@ Authorization: Bearer ec_live_sec_8932018471920
         </section>
       </main>
 
-      {/* ================= FOOTER ================= */}
-      <footer style={{ background: '#0c1230', color: '#94a3b8', padding: '44px 0 28px', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
-        <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 20 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <EaseeLiveLogo size="sm" variant="dark" />
-            <span style={{ fontSize: 13 }}>| Part of Easee Innovative Solutions Suite</span>
+      {/* ================= FOOTER (4-Column Layout matching Easee Connects) ================= */}
+      <footer className="site-footer">
+        <div className="container">
+          <div className="footer-grid">
+            {/* Column 1: Brand & Description */}
+            <div>
+              <div style={{ marginBottom: 16 }}>
+                <EaseeLiveLogo size="sm" variant="dark" />
+              </div>
+              <p style={{ fontSize: 14, color: '#cbd5e1', lineHeight: 1.65, maxWidth: 320 }}>
+                AI Voice Agent, AI Calling Agent &amp; 24/7 AI Receptionist platform for every business. Fluent in 12+ Indian languages with real-time CRM, ERP, EMR &amp; WhatsApp automation.
+              </p>
+            </div>
+
+            {/* Column 2: Product */}
+            <div>
+              <h3 className="footer-col__title">Product</h3>
+              <div className="footer-link-list">
+                <a href="#features">Features</a>
+                <a href="#languages">Indian Languages</a>
+                <a href="#industries">Industries</a>
+                <a href="#integrations">CRM Integrations</a>
+                <a href="#faq">FAQ</a>
+              </div>
+            </div>
+
+            {/* Column 3: Legal */}
+            <div>
+              <h3 className="footer-col__title">Legal</h3>
+              <div className="footer-link-list">
+                <a href="https://easeeconnects.com/privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+                <a href="https://easeeconnects.com/terms.html" target="_blank" rel="noopener noreferrer">Terms of Service</a>
+                <a href="https://easeeconnects.com/refund-policy.html" target="_blank" rel="noopener noreferrer">Refund &amp; Cancellation</a>
+                <a href="https://easeeconnects.com/shipping-policy.html" target="_blank" rel="noopener noreferrer">Shipping &amp; Delivery</a>
+                <a href="https://easeeconnects.com/data-deletion.html" target="_blank" rel="noopener noreferrer">Data Deletion</a>
+              </div>
+            </div>
+
+            {/* Column 4: Contact */}
+            <div>
+              <h3 className="footer-col__title">Contact</h3>
+              <div className="footer-link-list" style={{ gap: 12 }}>
+                <a href="mailto:support@easeeconnects.com">support@easeeconnects.com</a>
+                <a href="tel:+919676798811">+91 96767 98811</a>
+                <p style={{ margin: 0, color: '#cbd5e1', lineHeight: 1.6, fontSize: 13.5 }}>
+                  Plot No 36, Main Road, opposite Kodanda Ramalayam Community Hall, Revenue Colony, Vishalakshi Nagar, Visakhapatnam, Andhra Pradesh 530043, India
+                </p>
+                <a href="#contact" style={{ color: '#ffffff', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 2 }}>
+                  <span>Contact us</span>
+                  <ArrowRight size={14} />
+                </a>
+              </div>
+            </div>
           </div>
 
-          <div style={{ display: 'flex', gap: 20, fontSize: 13 }}>
-            <a href="https://easeeconnects.com/" target="_blank" rel="noopener noreferrer" style={{ color: '#cbd5e1' }}>Easee Connects (WhatsApp)</a>
-            <a href="#integrations" style={{ color: '#cbd5e1' }}>Universal API Endpoints</a>
-            <a href="#languages" style={{ color: '#cbd5e1' }}>Indian Languages</a>
-            <a href="#industries" style={{ color: '#cbd5e1' }}>Industries</a>
-          </div>
-
-          <div style={{ width: '100%', borderTop: '1px solid rgba(255,255,255,0.06)', marginTop: 18, paddingTop: 14, fontSize: 12, textAlign: 'center', color: '#64748b' }}>
-            © {new Date().getFullYear()} Easee Innovative Solutions. All rights reserved. Made in India.
+          <div className="footer-bottom">
+            <div>© {new Date().getFullYear()} Easee Innovative Solutions. All rights reserved.</div>
+            <div>
+              EaSee Mitra &amp; EaSee Live (<a href="https://easee.live/" style={{ color: '#cbd5e1', textDecoration: 'none' }}>easee.live</a>) — AI Voice Agent, AI Calling Agent &amp; Healthcare CRM suite powered by{' '}
+              <a href="https://easeeconnects.com/" target="_blank" rel="noopener noreferrer" style={{ color: '#38bdf8', textDecoration: 'none' }}>Easee Connects</a>.
+            </div>
           </div>
         </div>
       </footer>
@@ -1161,7 +1719,8 @@ Authorization: Bearer ec_live_sec_8932018471920
             borderRadius: 20,
             border: '1px solid rgba(255, 255, 255, 0.12)',
             boxShadow: 'var(--shadow-lg)',
-            overflow: 'hidden',
+            overflowY: 'auto',
+            maxHeight: '92vh',
             color: '#ffffff',
             maxWidth: 520,
             width: '100%'

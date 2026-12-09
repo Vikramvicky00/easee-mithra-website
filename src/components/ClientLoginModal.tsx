@@ -137,9 +137,7 @@ export const ClientLoginModal: React.FC<ClientLoginModalProps> = ({
           </div>
 
           {/* Auth Mode Switcher */}
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
+          <div className="modal-grid-2" style={{
             gap: 6,
             background: 'var(--bg-soft)',
             padding: 4,

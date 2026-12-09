@@ -11,15 +11,15 @@ export const EaseeLiveLogo: React.FC<EaseeLiveLogoProps> = ({
   showSubtitle = true,
   variant = 'light'
 }) => {
-  const iconHeight = size === 'sm' ? 34 : size === 'lg' ? 52 : 44;
-  const titleSize = size === 'sm' ? 20 : size === 'lg' ? 30 : 25;
-  const subSize = size === 'sm' ? 8.5 : size === 'lg' ? 11.5 : 10;
+  const iconHeight = size === 'sm' ? 32 : size === 'lg' ? 50 : 42;
+  const titleSize = size === 'sm' ? 19 : size === 'lg' ? 29 : 24;
+  const subSize = size === 'sm' ? 8.5 : size === 'lg' ? 11 : 9.5;
 
   return (
     <div style={{
       display: 'inline-flex',
       alignItems: 'center',
-      gap: size === 'sm' ? 8 : 11,
+      gap: size === 'sm' ? 8 : 10,
       userSelect: 'none',
       textDecoration: 'none',
       ...(variant === 'dark'

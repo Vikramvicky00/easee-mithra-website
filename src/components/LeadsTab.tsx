@@ -174,15 +174,11 @@ export const LeadsTab: React.FC<LeadsTabProps> = ({
       </div>
 
       {/* Key Auth & Endpoint Reference */}
-      <div style={{
+      <div className="dash-split-equal" style={{
         background: '#0c1230',
         borderRadius: 16,
         padding: 20,
-        color: '#ffffff',
-        display: 'grid',
-        gridTemplateColumns: '1fr 1.1fr',
-        gap: 20,
-        alignItems: 'center'
+        color: '#ffffff'
       }}>
         <div>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#38bdf8', fontSize: 12, fontWeight: 700, marginBottom: 6 }}>
@@ -260,7 +256,7 @@ export const LeadsTab: React.FC<LeadsTabProps> = ({
               <span>{copiedCurl ? 'Copied' : 'Copy cURL'}</span>
             </button>
           </div>
-          <pre style={{ margin: 0, overflowX: 'auto', color: '#e2e8f0', lineHeight: 1.45 }}>{curlSnippet}</pre>
+          <pre style={{ margin: 0, overflowX: 'auto', maxWidth: '100%', color: '#e2e8f0', lineHeight: 1.45 }}>{curlSnippet}</pre>
         </div>
       </div>
 
@@ -293,7 +289,7 @@ export const LeadsTab: React.FC<LeadsTabProps> = ({
           ))}
         </div>
 
-        <div style={{ position: 'relative', minWidth: 260 }}>
+        <div style={{ position: 'relative', flex: '1 1 220px', maxWidth: 340, minWidth: 0 }}>
           <Search size={15} color="var(--muted)" style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)' }} />
           <input
             type="text"

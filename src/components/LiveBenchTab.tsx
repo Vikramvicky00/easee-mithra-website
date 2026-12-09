@@ -198,7 +198,7 @@ export const LiveBenchTab: React.FC<LiveBenchTabProps> = ({ activeAgent }) => {
       </div>
 
       {/* Main Bench Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.9fr', gap: 24 }}>
+      <div className="dash-split">
         {/* Left: Terminal & Waveform */}
         <div style={{
           background: 'linear-gradient(180deg, #0c1230 0%, #0f172a 100%)',

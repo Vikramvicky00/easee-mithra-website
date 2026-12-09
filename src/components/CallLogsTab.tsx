@@ -80,7 +80,8 @@ export const CallLogsTab: React.FC = () => {
         boxShadow: 'var(--shadow-sm)',
         overflow: 'hidden'
       }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5 }}>
+        <div className="table-scroll">
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5, minWidth: 720 }}>
           <thead>
             <tr style={{ background: '#f8fafc', borderBottom: '1px solid var(--line)', textAlign: 'left', color: 'var(--muted)' }}>
               <th style={{ padding: '12px 20px' }}>Call Time</th>
@@ -155,6 +156,7 @@ export const CallLogsTab: React.FC = () => {
             ))}
           </tbody>
         </table>
+        </div>
       </div>
 
       {/* Transcript & Recording Drawer Modal */}

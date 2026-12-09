@@ -523,7 +523,9 @@ async function handleCreateLead(request, reply, requireKey) {
     demoTimeSlot,
     clip(b.preferredLanguage || b.preferred_language || b.language || 'Hinglish', 40),
     combinedPreferredTime,
-    isPublic ? 'website_demo' : clip(b.source || (requireKey ? 'api_integration' : 'website_demo'), 40),
+    isPublic
+      ? (['website_demo', 'website_contact'].includes(b.source) ? b.source : 'website_demo')
+      : clip(b.source || (requireKey ? 'api_integration' : 'website_demo'), 40),
     isPublic ? 'new' : clip(b.status || 'new', 30),
     clip(b.notes || requirement, 2000),
     isPublic ? '{}' : JSON.stringify(b.metadata || {}).slice(0, 8000),

@@ -379,7 +379,7 @@ export const BookDemoModal: React.FC<BookDemoModalProps> = ({
                 )}
 
                 {/* Demo Date & Time Slot */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div className="modal-grid-2">
                   <div>
                     <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, color: 'var(--ink)', marginBottom: 5 }}>
                       Demo Date *

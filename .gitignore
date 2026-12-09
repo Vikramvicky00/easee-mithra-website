@@ -31,3 +31,6 @@ server/data/
 *.db
 *.db-shm
 *.db-wal
+
+# Upload/backup archives (may contain .env)
+*.zip

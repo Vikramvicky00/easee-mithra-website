@@ -1,0 +1,21 @@
+{
+  "name": "EaSee Mitra — AI Voice Agent & Healthcare CRM",
+  "short_name": "EaSee Mitra",
+  "description": "Best AI Voice Agent, AI Calling Agent & 24/7 AI Receptionist with sub-700ms latency, 12+ Indian languages, and instant CRM/ERP/EMR sync on easee.live.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1b2661",
+  "icons": [
+    {
+      "src": "/easee-mitra-logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

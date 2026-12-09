@@ -78,7 +78,7 @@ export const WhiteLabelTab: React.FC = () => {
       )}
 
       {/* Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: 24 }}>
+      <div className="dash-split">
         {/* Left: EaSee Mitra API Master Bridge */}
         <div style={{
           background: '#ffffff',
@@ -111,7 +111,7 @@ export const WhiteLabelTab: React.FC = () => {
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+          <div className="dash-grid-2">
             <div>
               <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--ink)', marginBottom: 6 }}>
                 Neural Org ID
@@ -202,7 +202,7 @@ export const WhiteLabelTab: React.FC = () => {
               <span>Retail Billing & Margin Engine</span>
             </h3>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+            <div className="dash-grid-2">
               <div>
                 <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--muted)', marginBottom: 4 }}>
                   Wholesale Compute & Telephony Cost

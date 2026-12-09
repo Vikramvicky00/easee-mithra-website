@@ -65,14 +65,11 @@ export const WhatsAppSyncTab: React.FC = () => {
       </div>
 
       {/* Omnichannel Flow Diagram */}
-      <div style={{
+      <div className="omnichannel-flow" style={{
         background: 'linear-gradient(135deg, #1b2661 0%, #0a74a8 100%)',
         borderRadius: 16,
         padding: 24,
         color: '#ffffff',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-around',
         boxShadow: 'var(--shadow)'
       }}>
         <div style={{ textAlign: 'center', maxWidth: 200 }}>
@@ -83,17 +80,17 @@ export const WhatsAppSyncTab: React.FC = () => {
           <div style={{ fontSize: 11, color: '#cbd5e1' }}>Speaks with Priya Voice Agent in Hinglish</div>
         </div>
 
-        <ArrowRight size={22} color="#38bdf8" />
+        <ArrowRight size={22} color="#38bdf8" className="omnichannel-arrow" />
 
         <div style={{ textAlign: 'center', maxWidth: 200 }}>
           <div style={{ width: 44, height: 44, borderRadius: '50%', background: 'rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 10px' }}>
             <Link2 size={22} color="#38bdf8" />
           </div>
           <div style={{ fontSize: 13, fontWeight: 700 }}>2. EaSee Mitra Hook</div>
-          <div style={{ fontSize: 11, color: '#cbd5e1' }}>Extracts slot, patient name & caller phone</div>
+          <div style={{ fontSize: 11, color: '#cbd5e1' }}>Extracts slot, patient name &amp; caller phone</div>
         </div>
 
-        <ArrowRight size={22} color="#38bdf8" />
+        <ArrowRight size={22} color="#38bdf8" className="omnichannel-arrow" />
 
         <div style={{ textAlign: 'center', maxWidth: 200 }}>
           <div style={{ width: 44, height: 44, borderRadius: '50%', background: 'rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 10px' }}>
@@ -105,7 +102,7 @@ export const WhatsAppSyncTab: React.FC = () => {
       </div>
 
       {/* Settings Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: 24 }}>
+      <div className="dash-split">
         {/* Left: Configuration */}
         <div style={{
           background: '#ffffff',

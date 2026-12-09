@@ -127,7 +127,7 @@ export const AgentStudioTab: React.FC<AgentStudioTabProps> = ({
       )}
 
       {/* Grid: Left Column (Prompts & Persona), Right Column (Voice & Telephony Parameters) */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1.25fr 0.95fr', gap: 24 }}>
+      <div className="dash-split">
         {/* Left: Persona & System Prompts */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           {/* Persona Card */}
@@ -434,7 +434,7 @@ export const AgentStudioTab: React.FC<AgentStudioTabProps> = ({
                 <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--ink)', marginBottom: 6 }}>
                   Latency Mode
                 </label>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+                <div className="dash-grid-3">
                   {[
                     { id: 'ultra_fast', label: 'Ultra-Fast (~600ms)' },
                     { id: 'balanced', label: 'Balanced (~750ms)' },

@@ -129,7 +129,7 @@ export const VisualFlowTab: React.FC = () => {
       )}
 
       {/* Canvas Split: Node Pipeline & Inspector */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: 24 }}>
+      <div className="dash-split">
         {/* Node Pipeline */}
         <div style={{
           background: '#ffffff',

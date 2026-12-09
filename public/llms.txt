@@ -1,0 +1,24 @@
+# EaSee Mitra (EaSee Live)
+
+> EaSee Mitra (deployed at https://easee.live/) is an enterprise AI Voice Agent, AI Calling Agent, 24/7 AI Receptionist, and Healthcare CRM platform built for Indian and global businesses, with native fluency in 12+ Indian languages and real-time CRM, ERP, EMR, and WhatsApp integration.
+
+## Overview
+- **Product Name**: EaSee Mitra (EaSee Live platform at https://easee.live/, part of Easee Innovative Solutions & Easee Connects)
+- **Website**: https://easee.live/
+- **Category**: AI Voice Agent, AI Calling Agent, Human-Like Calling Voice, 24/7 AI Receptionist, Healthcare CRM & CRM Voice Automation
+
+## Key Capabilities
+- **24/7 AI Receptionist**: Answers 100% of inbound calls with zero hold time, books calendar appointments, answers FAQs, and performs warm call transfers for urgent inquiries.
+- **Inbound & Outbound AI Calling Agent**: Qualifies sales leads, runs automated follow-up campaigns, confirms orders, schedules site visits, and sends reminders at scale.
+- **Natural Calling Voice (Sub-700ms Latency)**: ~645ms roundtrip speech-to-speech latency with natural barge-in / interruption handling and crisp 8kHz telephony audio.
+- **All Indian Languages**: Hindi, Hinglish (code-mixed), Indian English, Tamil, Tanglish, Telugu, Kannada, Marathi, Bengali, Gujarati, Malayalam, Punjabi, Odia, and Assamese.
+- **Universal CRM / ERP / EMR Integration**: Connects via REST webhooks to Salesforce, Zoho CRM, HubSpot, LeadSquared, Shopify, SAP, Practo, Easee EMR, or any custom database.
+- **WhatsApp Automation**: Sends instant post-call booking passes, brochures, payment links, and location pins via Easee Connects WhatsApp API.
+
+## Industries Served
+- Healthcare, Hospitals, Eye Clinics & Dental Practices
+- Real Estate & Property Developers
+- Retail, D2C & E-Commerce
+- Schools, Colleges & Coaching Institutes
+- Automotive Dealerships & Service Centers
+- Banking, Finance & Insurance Agencies

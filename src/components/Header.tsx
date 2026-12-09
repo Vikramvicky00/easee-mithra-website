@@ -25,43 +25,36 @@ export const Header: React.FC<HeaderProps> = ({
       zIndex: 100,
       boxShadow: '0 2px 12px rgba(15, 23, 42, 0.04)'
     }}>
-      <div style={{
-        maxWidth: 1440,
-        margin: '0 auto',
-        padding: '0 24px',
-        height: 74,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between'
-      }}>
+      <div className="dash-header__inner">
         {/* Brand Logo & Tenant Selector */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
-          {/* Official EaSee LIVE Brand Lockup matching EaSee Connects */}
+        <div className="dash-header__left">
+          {/* Official EaSee LIVE Brand Lockup */}
           <EaseeLiveLogo size="md" showSubtitle={true} />
 
-          <div style={{ height: 32, width: 1, background: 'var(--brand-line)' }} />
+          <div className="dash-header__divider" />
 
           {/* Multi-Tenant Switcher */}
           <div style={{
             display: 'flex',
             alignItems: 'center',
-            gap: 10,
+            gap: 8,
             background: 'var(--brand-soft)',
             border: '1px solid var(--brand-line)',
-            padding: '7px 14px',
+            padding: '7px 12px',
             borderRadius: 10,
             fontSize: 13,
             fontWeight: 600,
             color: 'var(--brand)',
-            cursor: 'pointer'
+            cursor: 'pointer',
+            maxWidth: '100%'
           }}>
-            <Building2 size={16} color="var(--brand-blue)" />
-            <span>{activeTenant}</span>
-            <ChevronDown size={14} color="var(--muted)" />
+            <Building2 size={16} color="var(--brand-blue)" style={{ flexShrink: 0 }} />
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 210 }}>{activeTenant}</span>
+            <ChevronDown size={14} color="var(--muted)" style={{ flexShrink: 0 }} />
           </div>
 
           {/* Engine Connectivity Status */}
-          <div style={{
+          <div className="dash-header__engine" style={{
             display: 'flex',
             alignItems: 'center',
             gap: 7,
@@ -81,12 +74,12 @@ export const Header: React.FC<HeaderProps> = ({
               display: 'inline-block'
             }} />
             <Activity size={13} />
-            <span>Easee Indic Neural Engine (Live)</span>
+            <span>EaSee Neural Engine (Live)</span>
           </div>
         </div>
 
         {/* Right Actions: Wallet & CTA */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+        <div className="dash-header__right">
           {/* Credit Wallet */}
           <div style={{
             display: 'flex',

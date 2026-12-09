@@ -133,7 +133,8 @@ export const TelephonyTab: React.FC<TelephonyTabProps> = ({ agents }) => {
           <h3 style={{ fontSize: 16, fontWeight: 700, color: 'var(--ink)' }}>Configured Phone Numbers</h3>
         </div>
 
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5 }}>
+        <div className="table-scroll">
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5, minWidth: 680 }}>
           <thead>
             <tr style={{ background: '#f8fafc', borderBottom: '1px solid var(--line)', textAlign: 'left', color: 'var(--muted)' }}>
               <th style={{ padding: '12px 24px' }}>Phone Number</th>
@@ -178,6 +179,7 @@ export const TelephonyTab: React.FC<TelephonyTabProps> = ({ agents }) => {
             ))}
           </tbody>
         </table>
+        </div>
       </div>
 
       {/* Add Modal */}
