@@ -6,20 +6,18 @@ Disallow: /ws/
 Disallow: /webhooks/
 Disallow: /leads
 
-# Explicitly welcome AI Search & Answer Engine crawlers
+# Explicitly welcome AI Search & Answer Engine crawlers.
+# A crawler follows only the group that names it, so the same Disallow lines are repeated here.
 User-agent: OAI-SearchBot
-Allow: /
-
 User-agent: ChatGPT-User
-Allow: /
-
 User-agent: PerplexityBot
-Allow: /
-
 User-agent: ClaudeBot
-Allow: /
-
 User-agent: Google-Extended
 Allow: /
+Disallow: /api/
+Disallow: /v1/
+Disallow: /ws/
+Disallow: /webhooks/
+Disallow: /leads
 
 Sitemap: https://easee.live/sitemap.xml
