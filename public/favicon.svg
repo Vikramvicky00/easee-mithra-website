@@ -1,0 +1,15 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="48" height="48" rx="10" fill="#ffffff"/>
+  <!-- Headset headband -->
+  <path d="M10 24C10 16.268 16.268 10 24 10C31.732 10 38 16.268 38 24" stroke="#1b2661" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Left Ear Cup (Navy) -->
+  <rect x="7" y="21" width="6" height="12" rx="3" fill="#1b2661"/>
+  <!-- Right Ear Cup (Cyan) -->
+  <rect x="35" y="21" width="6" height="12" rx="3" fill="#10b0ca"/>
+  <!-- Mic Boom Arm -->
+  <path d="M38 32V35C38 37.7614 35.7614 40 33 40H26" stroke="#10b0ca" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Mic Capsule -->
+  <rect x="20" y="38" width="6" height="4" rx="2" fill="#10b0ca"/>
+  <!-- Sound wave -->
+  <path d="M16 38C15 39 15 41 16 42" stroke="#10b0ca" stroke-width="2" stroke-linecap="round"/>
+</svg>

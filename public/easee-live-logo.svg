@@ -1,0 +1,34 @@
+<svg width="220" height="52" viewBox="0 0 220 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Customer Support / Voice AI Headset Icon -->
+  <!-- Headband Arc -->
+  <path d="M12 24C12 15.1634 19.1634 8 28 8C36.8366 8 44 15.1634 44 24" stroke="#1b2661" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Left Ear Cup (Navy #1b2661) -->
+  <rect x="9" y="21" width="6.5" height="13" rx="3.25" fill="#1b2661"/>
+  <path d="M15.5 23.5V31.5" stroke="#3b4f9e" stroke-width="1.5" stroke-linecap="round"/>
+
+  <!-- Right Ear Cup (Cyan #10b0ca) -->
+  <rect x="40.5" y="21" width="6.5" height="13" rx="3.25" fill="#10b0ca"/>
+  <path d="M40.5 23.5V31.5" stroke="#67e8f9" stroke-width="1.5" stroke-linecap="round"/>
+
+  <!-- Microphone Boom Arm curving from Right Ear Cup towards mouth -->
+  <path d="M44 33V36C44 39.3137 41.3137 42 38 42H30" stroke="#10b0ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Microphone Capsule -->
+  <rect x="23" y="39.5" width="7" height="5" rx="2.5" fill="#10b0ca"/>
+
+  <!-- Live Speaking Soundwaves -->
+  <path d="M19 39C17.8 40.2 17.8 43.8 19 45" stroke="#10b0ca" stroke-width="2" stroke-linecap="round"/>
+  <path d="M15.5 37C13.5 39.5 13.5 44.5 15.5 47" stroke="#0a74a8" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
+
+  <!-- Typography: Ea (Navy) See (Cyan) centered at x = 104 -->
+  <text x="64" y="28" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-weight="800" font-size="28" letter-spacing="-0.5px">
+    <tspan fill="#1b2661">Ea</tspan><tspan fill="#10b0ca">See</tspan>
+  </text>
+
+  <!-- Centered Subtitle: [Dot] L I V E centered under EaSee (center ~ 104) -->
+  <g transform="translate(10, 0)">
+    <circle cx="72" cy="39.5" r="3" fill="#10b0ca"/>
+    <text x="81" y="43" font-family="'Inter', system-ui, sans-serif" font-weight="700" font-size="11" fill="#556070" letter-spacing="3.8px">LIVE</text>
+  </g>
+</svg>
